@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Qnana Nightmare</title>
+<style>
+body{
+margin:0;
+overflow:hidden;
+background:black;
+}
+canvas{
+display:block;
+}
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let player = {x:canvas.width/2,y:canvas.height/2,size:40};
+let target = {x:player.x,y:player.y};
+
+let food = {
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+size:30
+};
+
+let enemies = [
+{x:Math.random()*canvas.width,y:Math.random()*canvas.height}
+];
+
+let score = 0;
+
+let boss = null;
+
+canvas.addEventListener("click", e=>{
+target.x = e.clientX;
+target.y = e.clientY;
+});
+
+function spawnEnemy(){
+enemies.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height
+});
+}
+
+function spawnBoss(){
+boss = {
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+size:120,
+startScore:score
+};
+}
+
+function update(){
+
+player.x += (target.x-player.x)*0.05;
+player.y += (target.y-player.y)*0.05;
+
+if(score % 5 === 0 && score !== 0){
+if(enemies.length < score/5+1){
+spawnEnemy();
+}
+}
+
+if(score % 20 === 0 && score !== 0 && !boss){
+spawnBoss();
+}
+
+if(boss && score >= boss.startScore+10){
+boss = null;
+}
+
+for(let e of enemies){
+
+let speed = 1.5 + score*0.05;
+
+if(e.x < player.x) e.x+=speed;
+if(e.x > player.x) e.x-=speed;
+if(e.y < player.y) e.y+=speed;
+if(e.y > player.y) e.y-=speed;
+
+if(Math.abs(player.x-e.x)<40 && Math.abs(player.y-e.y)<40){
+location.reload();
+}
+
+}
+
+if(boss){
+
+let speed = 2;
+
+if(boss.x < player.x) boss.x+=speed;
+if(boss.x > player.x) boss.x-=speed;
+if(boss.y < player.y) boss.y+=speed;
+if(boss.y > player.y) boss.y-=speed;
+
+if(Math.abs(player.x-boss.x)<80 && Math.abs(player.y-boss.y)<80){
+location.reload();
+}
+
+}
+
+if(Math.abs(player.x-food.x)<40 && Math.abs(player.y-food.y)<40){
+
+score++;
+
+food.x = Math.random()*canvas.width;
+food.y = Math.random()*canvas.height;
+
+}
+
+}
+
+function draw(){
+
+ctx.fillStyle="black";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="red";
+ctx.fillRect(food.x,food.y,30,30);
+
+ctx.fillStyle="lime";
+ctx.fillRect(player.x,player.y,40,40);
+
+for(let e of enemies){
+
+ctx.fillStyle="purple";
+ctx.fillRect(e.x,e.y,40,40);
+
+ctx.fillStyle="red";
+ctx.beginPath();
+ctx.arc(e.x+10,e.y+15,5,0,Math.PI*2);
+ctx.arc(e.x+30,e.y+15,5,0,Math.PI*2);
+ctx.fill();
+
+}
+
+if(boss){
+
+ctx.fillStyle="magenta";
+ctx.fillRect(boss.x,boss.y,120,120);
+
+ctx.fillStyle="red";
+ctx.beginPath();
+ctx.arc(boss.x+40,boss.y+40,10,0,Math.PI*2);
+ctx.arc(boss.x+80,boss.y+40,10,0,Math.PI*2);
+ctx.fill();
+
+}
+
+ctx.fillStyle="white";
+ctx.font="30px Arial";
+ctx.fillText("Score: "+score,20,50);
+
+ctx.font="60px Arial";
+ctx.fillText("Qnana Nightmare",canvas.width/2-220,80);
+
+}
+
+function gameLoop(){
+
+update();
+draw();
+
+requestAnimationFrame(gameLoop);
+
+}
+
+gameLoop();
+
+</script>
+</body>
+</html>
